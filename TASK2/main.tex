@@ -1,0 +1,332 @@
+\documentclass[12pt,a4paper]{article}
+%================================================
+% Packages 
+%================================================ 
+\usepackage[utf8]{inputenc} 
+\usepackage[T1]{fontenc} 
+\usepackage{geometry} \geometry{left=2.5cm,right=2.5cm,top=2.5cm,bottom=2.5cm}
+
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{multirow} 
+\usepackage{graphicx} 
+\usepackage{subfigure} 
+\usepackage{float} 
+\usepackage{caption} 
+\usepackage{longtable} 
+\usepackage{array} 
+\usepackage{setspace} 
+\usepackage{hyperref} 
+\usepackage{natbib} 
+\usepackage{xcolor}
+
+\hypersetup{ 
+colorlinks=true, 
+linkcolor=blue, 
+citecolor=blue, 
+urlcolor=blue 
+}
+
+\onehalfspacing 
+%================================================ 
+% Title 
+%================================================
+
+\title{ \textbf{ Research on Machine Learning-Based Mortality Risk Prediction Models for Patients with Heart Failure } }
+\author{chenyufan}
+\date{June 2026}
+
+\begin{document}
+
+\maketitle
+
+
+%================================================
+% Abstract
+%================================================
+
+\begin{abstract}
+
+\textbf{Background:}
+Heart failure (HF) is one of the leading causes of hospitalization and mortality worldwide. Early identification of high-risk patients is crucial for improving prognosis and optimizing clinical decision-making. With the rapid development of artificial intelligence and machine learning technologies, data-driven predictive models have demonstrated promising performance in clinical outcome prediction.
+
+\textbf{Objective:}
+This study aimed to establish and compare multiple machine learning models for predicting mortality risk among patients with heart failure and to identify key clinical predictors associated with adverse outcomes.
+
+\textbf{Methods:}
+A publicly available heart failure clinical records dataset containing 299 patients and 11 clinical variables was utilized. Data preprocessing procedures included missing value inspection, outlier detection based on the interquartile range (IQR) method, and feature standardization using StandardScaler. Correlation analysis and Random Forest-based feature importance analysis were employed to investigate relationships among variables and evaluate predictor significance. Four prediction models, namely Logistic Regression (LR), Random Forest (RF), eXtreme Gradient Boosting (XGBoost), and Multi-Layer Perceptron (MLP), were developed using an 80:20 training-test split strategy. Model performance was evaluated using Accuracy, Precision, Recall, F1-score, Area Under the Receiver Operating Characteristic Curve (AUC), and ROC curves.
+
+\textbf{Results:}
+Among the four models, XGBoost achieved the best overall predictive performance with an accuracy of 0.767, precision of 0.667, recall of 0.526, F1-score of 0.588, and an AUC value of 0.774. Random Forest demonstrated competitive discrimination ability with the highest AUC value of 0.805. Logistic Regression achieved moderate performance (AUC = 0.734), while the MLP model showed relatively lower predictive capability (AUC = 0.720). Feature importance analysis revealed that ejection fraction, serum creatinine, age, and serum sodium were among the most influential clinical indicators associated with mortality.
+
+\textbf{Conclusions:}
+Machine learning methods can effectively predict mortality risk in patients with heart failure. Among the investigated approaches, ensemble learning algorithms exhibited superior predictive performance compared with traditional statistical models and shallow neural networks. The proposed framework may provide valuable support for individualized risk stratification and intelligent clinical decision-making in heart failure management.
+
+\textbf{Keywords:}
+Heart failure; Machine learning; Mortality prediction; XGBoost; Random forest; Deep learning; Clinical decision support
+
+\end{abstract}
+
+\newpage
+
+%================================================
+% Introduction
+%================================================
+
+\section{Introduction}
+
+Heart failure (HF) is a complex clinical syndrome characterized by impaired cardiac structure and function and remains one of the major public health challenges worldwide. Despite continuous advances in pharmacological therapy and medical technology, heart failure is still associated with high rates of morbidity, hospitalization, and mortality. According to epidemiological studies, the prevalence of heart failure continues to increase with population aging, imposing substantial socioeconomic burdens on healthcare systems. Therefore, early identification of patients at high risk of mortality and timely intervention are essential for improving patient outcomes and optimizing healthcare resource allocation\cite{Guo2020}.
+
+Traditionally, prognostic assessment in heart failure has relied on statistical methods and clinical scoring systems. Logistic regression models and Cox proportional hazards models have been widely used for survival analysis and risk prediction. However, the relationships among multiple clinical variables are often nonlinear and highly complex, limiting the predictive capability of conventional approaches. Recent developments in machine learning (ML) and artificial intelligence (AI) have provided new opportunities for clinical prognosis prediction by enabling the extraction of hidden patterns from high-dimensional medical data\cite{Hastie2009}.
+
+Previous studies have demonstrated the potential of machine learning algorithms in predicting adverse outcomes among heart failure patients. In particular, the study conducted by Chicco and Jurman showed that serum creatinine and ejection fraction were among the most important predictors of mortality and that machine learning models could effectively estimate survival outcomes using routinely collected clinical variables \cite{Chicco2020}. Furthermore, ensemble learning approaches such as Random Forest and eXtreme Gradient Boosting (XGBoost) have exhibited superior performance in many cardiovascular prediction tasks due to their capability to capture nonlinear interactions and improve model robustness\cite{Breiman2001,Chen2016}.
+
+In addition to traditional machine learning methods, neural network-based models have attracted increasing attention in medical artificial intelligence. Multi-Layer Perceptron (MLP), as a classical deep learning architecture, has shown promising performance in various clinical prediction tasks by automatically learning nonlinear feature representations\cite{Goodfellow2016}. Nevertheless, the comparative performance between traditional statistical models, ensemble learning algorithms, and neural network models in heart failure mortality prediction remains insufficiently explored\cite{Mpanya2021Review}.
+
+Therefore, the primary objective of this study was to develop and compare four predictive models, namely Logistic Regression, Random Forest, XGBoost, and Multi-Layer Perceptron, using a publicly available heart failure clinical records dataset. Through comprehensive data preprocessing, feature engineering, and model evaluation, we aimed to identify the optimal predictive model and investigate the key clinical indicators associated with mortality risk. The proposed framework is expected to provide an interpretable and reliable approach for individualized risk assessment and intelligent clinical decision support in heart failure management.
+
+
+%================================================
+% Methods
+%================================================
+
+\section{Methods}
+
+\subsection{Data Source}
+
+This study utilized the publicly available \textit{Heart Failure Clinical Records Dataset}, which contains clinical information from 299 patients with heart failure. The dataset was originally reported by Chicco and Jurman and has become one of the most widely used benchmark datasets for heart failure prognosis prediction \cite{Chicco2020}.The dataset consists of 11 clinical variables and one binary outcome variable (\textit{DEATH\_EVENT}), indicating whether the patient died during the follow-up period\cite{Chicco2020}.
+
+The clinical features included age, anemia, creatinine phosphokinase, diabetes, ejection fraction, high blood pressure, platelets, serum creatinine, serum sodium, sex, and smoking status. The follow-up time variable was excluded from model training to avoid information leakage because it represents survival duration rather than an intrinsic risk factor.
+
+\subsection{Data Preprocessing}
+
+Prior to model development, several preprocessing procedures were conducted to improve data quality and model robustness.
+
+\subsubsection{Missing Value Inspection}
+
+The number of missing values in each variable was examined. No missing values were observed in the dataset; therefore, no imputation procedures were required.
+
+\subsubsection{Outlier Detection and Treatment}
+
+Outliers were identified using the Interquartile Range (IQR) method. For each continuous variable, the lower and upper boundaries were calculated as
+
+\begin{equation}
+Lower = Q_1 - 1.5\times IQR
+\end{equation}
+
+\begin{equation}
+Upper = Q_3 + 1.5\times IQR
+\end{equation}
+
+where
+
+\[
+IQR=Q_3-Q_1
+\]
+
+Extreme values outside these boundaries were handled using Winsorization (clipping), which reduced the influence of abnormal observations while preserving the overall data distribution\cite{Hastie2009}.
+
+\subsubsection{Feature Standardization}
+
+Because continuous variables had different measurement scales, feature standardization was performed using the StandardScaler algorithm\cite{Hastie2009}. Each feature was transformed according to
+
+\begin{equation}
+z=\frac{x-\mu}{\sigma}
+\end{equation}
+
+where $x$ denotes the original feature value, $\mu$ represents the mean value, and $\sigma$ denotes the standard deviation.
+
+\subsubsection{Dataset Splitting}
+
+The dataset was randomly divided into training and testing sets using an 80:20 ratio. Stratified sampling was adopted to maintain class balance, and a fixed random seed ($random\_state=42$) was applied to ensure reproducibility.
+
+%================================================
+% Feature Engineering
+%================================================
+
+\subsection{Feature Engineering}
+
+\subsubsection{Correlation Analysis}
+
+Pearson correlation coefficients were calculated to investigate relationships among variables\cite{Hastie2009}. A heatmap was generated to visualize feature correlations and evaluate the association between clinical indicators and the target variable (\textit{DEATH\_EVENT}).
+
+\subsubsection{Feature Importance Analysis}
+
+Feature importance analysis was performed using the Random Forest algorithm. Variables with higher importance scores contributed more substantially to mortality prediction. Random Forest has demonstrated excellent capability in evaluating variable importance and improving prediction performance in clinical studies \cite{Breiman2001}.The ranking results provided interpretability and facilitated the identification of clinically relevant predictors\cite{Breiman2001}.
+
+\subsubsection{Statistical Analysis}
+
+Independent sample t-tests were conducted to compare the distributions of continuous variables between deceased and surviving patients\cite{Hastie2009}. Statistical significance was assessed to determine whether differences existed between the two groups.
+
+%================================================
+% Model Construction
+%================================================
+
+\subsection{Model Construction}
+
+Four prediction models were developed and compared in this study.
+
+\subsubsection{Logistic Regression}
+
+Logistic Regression (LR) served as the baseline statistical model \cite{Hastie2009}. It estimates the probability of death through the sigmoid function
+
+\begin{equation}
+P(y=1|x)=\frac{1}{1+e^{-(\beta_0+\beta_1x_1+\cdots+\beta_nx_n)}}
+\end{equation}
+
+where $\beta_i$ represents model coefficients.
+
+\subsubsection{Random Forest}
+
+Random Forest (RF) is an ensemble learning algorithm that constructs multiple decision trees and aggregates their outputs through majority voting. Owing to its ability to model nonlinear interactions and reduce overfitting, RF has been widely applied in clinical prediction tasks \cite{Breiman2001}.
+
+\subsubsection{Extreme Gradient Boosting}
+
+Extreme Gradient Boosting (XGBoost) is a boosting-based ensemble learning approach that iteratively minimizes the objective function and improves prediction accuracy. XGBoost exhibits excellent performance in handling nonlinear relationships and complex feature interactions\cite{Chen2016}.
+
+\subsubsection{Multi-Layer Perceptron}
+
+A Multi-Layer Perceptron (MLP) neural network was implemented using two hidden layers with 32 and 16 neurons, respectively. The ReLU activation function and Adam optimizer were adopted to model nonlinear relationships among clinical variables\cite{Goodfellow2016}.
+
+%================================================
+% Evaluation Metrics
+%================================================
+
+\subsection{Model Evaluation}
+
+Model performance was evaluated using Accuracy, Precision, Recall, F1-score, Receiver Operating Characteristic (ROC) curves, and Area Under the Curve (AUC).\cite{Hastie2009}
+
+Accuracy was calculated as
+
+\begin{equation}
+Accuracy=
+\frac{TP+TN}
+{TP+TN+FP+FN}
+\end{equation}
+
+Precision was defined as
+
+\begin{equation}
+Precision=
+\frac{TP}
+{TP+FP}
+\end{equation}
+
+Recall was defined as
+
+\begin{equation}
+Recall=
+\frac{TP}
+{TP+FN}
+\end{equation}
+
+The F1-score, which balances precision and recall, was calculated as
+
+\begin{equation}
+F1=
+\frac{2\times Precision \times Recall}
+{Precision+Recall}
+\end{equation}
+
+The area under the ROC curve (AUC) was employed to evaluate the discrimination capability of the models. Larger AUC values indicate better predictive performance.
+
+%================================================
+% Figure 1
+%================================================
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{image/Flowchart of the Workflow for the Heart Failure Prediction Model.png}
+\caption{Overall workflow of the machine learning-based heart failure mortality prediction framework.}
+\label{fig:workflow}
+\end{figure}
+
+
+%================================================
+% Results
+%================================================
+
+\section{Results}
+
+\subsection{Model Performance Comparison}
+
+Four prediction models, including Logistic Regression (LR), Random Forest (RF), eXtreme Gradient Boosting (XGBoost), and Multi-Layer Perceptron (MLP), were developed and evaluated using the testing dataset. Table \ref{tab:model_performance} summarizes the classification performance of each model.
+
+\begin{table}[H]
+\centering
+\caption{Performance comparison of different prediction models}
+\label{tab:model_performance}
+\begin{tabular}{lccccc}
+\toprule
+Model & Accuracy & Precision & Recall & F1-score & AUC\\
+\midrule
+Logistic Regression & 0.717 & 0.571 & 0.421 & 0.485 & 0.734\\
+Random Forest & 0.733 & 0.615 & 0.421 & 0.500 & 0.805\\
+XGBoost & 0.767 & 0.667 & 0.526 & 0.588 & 0.774\\
+MLP & 0.650 & 0.450 & 0.474 & 0.462 & 0.720\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Among all investigated approaches, XGBoost achieved the highest classification accuracy (0.767), precision (0.667), recall (0.526), and F1-score (0.588), indicating superior overall prediction performance. Random Forest exhibited the highest area under the ROC curve (AUC = 0.805), suggesting excellent discriminative ability. Logistic Regression showed moderate performance, whereas the MLP model demonstrated relatively lower predictive capability on this small-scale dataset.
+
+\subsection{ROC Curve Analysis}
+
+Figure \ref{fig:roc_curve} illustrates the receiver operating characteristic (ROC) curves of the four prediction models. Random Forest achieved the largest AUC value, followed by XGBoost and Logistic Regression. Although the MLP model was capable of learning nonlinear relationships, its performance was inferior to ensemble learning methods.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{image/roc_curve.png}
+\caption{ROC curves of Logistic Regression, Random Forest, XGBoost and MLP models.}
+\label{fig:roc_curve}
+\end{figure}
+
+\subsection{Feature Importance Analysis}
+
+Feature importance analysis based on Random Forest revealed that several clinical indicators contributed substantially to mortality prediction. In particular, ejection fraction, serum creatinine, age, and serum sodium exhibited relatively high importance scores.
+
+Figure \ref{fig:feature_importance} presents the ranking of feature importance.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{image/feature_importance.png}
+\caption{Feature importance ranking based on the Random Forest model.}
+\label{fig:feature_importance}
+\end{figure}
+
+These findings indicate that cardiac function and renal function are strongly associated with mortality among heart failure patients.
+
+%================================================
+% Discussion
+%================================================
+
+\section{Discussion}
+
+This study developed and compared four prediction models for mortality risk assessment in heart failure patients using routinely collected clinical variables. The experimental results demonstrated that machine learning algorithms can effectively predict mortality risk and provide valuable support for individualized clinical decision-making\cite{Guo2020}.
+
+Among the investigated approaches, XGBoost achieved the best overall classification performance, while Random Forest exhibited the highest AUC value. These findings are consistent with previous studies suggesting that ensemble learning methods possess superior capabilities for capturing nonlinear relationships and feature interactions in clinical datasets. Compared with Logistic Regression, tree-based models are less dependent on linear assumptions and are therefore more suitable for handling heterogeneous medical data\cite{Breiman2001,Hastie2009}.
+
+Feature importance analysis revealed that ejection fraction and serum creatinine were among the most influential predictors of mortality. These results agree with the findings reported by Chicco and Jurman, who demonstrated that these two variables alone contain substantial prognostic information for heart failure survival prediction. In addition, age and serum sodium also showed high predictive importance, which is supported by previous clinical studies indicating that aging and electrolyte imbalance are important risk factors for adverse outcomes\cite{Kokori2025}.
+
+Although the MLP model represents a classical neural network architecture, its performance was inferior to that of ensemble learning algorithms. One possible explanation is that the dataset contained only 299 samples, which may not provide sufficient information for deep learning models to fully exploit their representational advantages. Ensemble learning approaches generally exhibit greater robustness and better generalization ability when applied to small and medium-sized tabular datasets\cite{Mpanya2021Review}.
+
+Despite encouraging results, several limitations should be acknowledged. First, the sample size of the dataset was relatively small, which may affect model generalizability. Second, only routinely collected clinical variables were considered, whereas imaging data, biomarkers, and longitudinal follow-up information were not incorporated. Third, external validation using independent cohorts was not performed. Future studies should focus on integrating multimodal data and validating the proposed framework on larger multicenter datasets to further improve predictive performance and clinical applicability\cite{Xu2025}.
+
+%================================================
+% Conclusion
+%================================================
+
+\section{Conclusion}
+
+In this study, four prediction models, namely Logistic Regression, Random Forest, XGBoost, and Multi-Layer Perceptron, were established to assess mortality risk in patients with heart failure. Through comprehensive data preprocessing, feature engineering, and model comparison, the effectiveness of machine learning approaches in heart failure prognosis prediction was demonstrated.
+
+Experimental results showed that XGBoost achieved the best overall classification performance, whereas Random Forest exhibited the highest discrimination ability. Feature importance analysis indicated that ejection fraction, serum creatinine, age, and serum sodium are major determinants associated with mortality risk.
+
+Overall, machine learning-based prediction models provide an effective framework for risk stratification and intelligent clinical decision support. The proposed approach may contribute to personalized treatment strategies and facilitate the development of precision medicine for heart failure management.
+
+\newpage
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+
+
+\end{document}

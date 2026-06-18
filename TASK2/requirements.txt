@@ -1,0 +1,23 @@
+# 基础数据处理
+numpy==2.3.1
+pandas==2.3.1
+
+# 可视化
+matplotlib==3.10.3
+seaborn==0.13.2
+
+# 机器学习
+scikit-learn==1.7.0
+xgboost==3.0.2
+
+# 模型保存
+joblib==1.5.1
+
+# 深度学习（MLP神经网络）
+scikit-learn==1.7.0  # MLPClassifier包含在sklearn中
+
+# Jupyter Notebook
+notebook==7.2.0
+
+# 可选：如果使用TensorFlow/Keras
+# tensorflow==2.16.1
